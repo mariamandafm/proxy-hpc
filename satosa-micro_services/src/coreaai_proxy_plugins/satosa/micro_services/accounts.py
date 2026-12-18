@@ -295,9 +295,11 @@ class CreateAccount(ResponseMicroService):
                 "attr_internal_cuid_preset": config.attr_internal_cuid_preset,
             }
             logger.error(error_context)
-            return Redirect(config.error_url)
+            return Redirect(str(config.error_url))
 
-        http_client = create_http_client_session(base_url=config.api_base_url)
+        # Com pydantic 2, AnyHttpUrl não é mais str e o urljoin do BaseUrlSession falha
+        # ("Cannot mix str and non-str arguments"); o mesmo vale para o Redirect.
+        http_client = create_http_client_session(base_url=str(config.api_base_url))
         http_client.request = partial(http_client.request, timeout=config.api_timeout)
         http_client.auth = (
             config.api_auth_user, config.api_auth_password.get_secret_value()
@@ -331,7 +333,7 @@ class CreateAccount(ResponseMicroService):
             return super().process(context, data)
         except Error as e:
             logger.error(e)
-            return Redirect(config.error_url)
+            return Redirect(str(config.error_url))
         else:
             data.attributes[config.attr_internal_cuid] = [account["cuid"]]
             data.attributes[config.attr_internal_groups] = [config.vo_name]
