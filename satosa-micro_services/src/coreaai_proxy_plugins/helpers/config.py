@@ -197,6 +197,16 @@ def get_key_or_defaults(data, key):
     return value
 
 
+def _json_default(obj):
+    # Com pydantic 2 o pydantic_encoder (shim do v1) devolve model_dump() com AnyHttpUrl dentro, que
+    # ele mesmo não sabe codificar ("Object of type 'AnyHttpUrl' is not JSON serializable"). URLs viram
+    # texto; SecretStr continua mascarado, porque str() dele devolve "**********".
+    try:
+        return _pydantic_json_encoder(obj)
+    except TypeError:
+        return str(obj)
+
+
 def serialize_as_json(data):
-    value = _serialize_as_json(data, default=_pydantic_json_encoder)
+    value = _serialize_as_json(data, default=_json_default)
     return value
