@@ -1,0 +1,42 @@
+# =============================================================================
+# ServiceAccessPerVO — ordem 8 em MICRO_SERVICES (proxy_conf.yaml)
+# =============================================================================
+# Função:     libera ou nega acesso a cada SP conforme os entitlements (VO/grupo)
+#             do usuário; quando nega, redireciona para error_url.
+# Depende de: metainfo + metainfo-issuer (internal_data.metadata) e
+#             aarc-group-role-processor (atributo "entitlements").
+# Segredos:   nenhum.
+# -----------------------------------------------------------------------------
+module: coreaai_proxy_plugins.satosa.micro_services.access_per_vo.ServiceAccessPerVO
+name: ServiceAccessPerVO
+config:
+  # Página de erro do serviço error-page (docker-compose.yaml); o plugin
+  # acrescenta "/<json em base64>" ao final.
+  # targetnew: depois do cadastro o usuário volta ao Portal HPC (Windows, nginx em https://localhost/) e entra
+  # de novo. PENDENTE: VO "teste" fixa para todo serviço, e o login original não é retomado.
+  error_url: "https://signup.cafeexpresso.rnp.br/fed/registrar/?vo=teste&targetnew=https://localhost/&_err="
+  registrar_url_base: "https://signup.cafeexpresso.rnp.br/fed/registrar/"
+
+  entitlements_attribute: "entitlements"
+  filter_entitlements: false
+
+  # --- SPs liberados sem checagem de VO --------------------------------------
+  # Só vale para SPs que NÃO estão em service_access_requirements.
+  service_access_requirements_skiplist:
+    # Registrar do Perun: é onde o usuário pede para entrar no VO, então não
+    # pode exigir VO — senão o link "Solicitar acesso" da página de erro volta
+    # a negar.
+    - "https://signup.cafeexpresso.rnp.br/sp/shibboleth"
+
+  # --- Requisitos por SP: <SP> -> entitlements exigidos ----------------------
+  # A chave é o requester: no OIDC, o client_id. "meu-cliente" é o Portal HPC (OIDC_CLIENT_ID do
+  # portal-hpc). Um SP SAML entraria pelo entityID.
+  service_access_requirements:
+    meu-cliente:
+      - "urn:geant:core-aai.local:group:teste"
+
+  # --- Mensagem de erro por SP -----------------------------------------------
+  error_per_service:
+    meu-cliente:
+      message: "O Portal HPC é restrito a membros da VO Teste."
+      with_groups: true

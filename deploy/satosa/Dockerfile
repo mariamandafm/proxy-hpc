@@ -28,8 +28,6 @@ RUN rm -rf ./satosa-micro_services/build \
         "aarc-entitlement>=1.0.5" ldap3 cryptojwt requests validators toolz \
         requests-toolbelt "PyJWT>=2.0.0,<3.0.0" "typing_extensions>=4.0.0,<5.0.0"
 
-RUN python -c "import os, shutil, saml2.attributemaps as m; shutil.copytree(os.path.dirname(m.__file__), '/opt/satosa/attributemaps', ignore=shutil.ignore_patterns('__pycache__'))"
-
 COPY start.sh /start.sh
 RUN chmod +x /start.sh
 

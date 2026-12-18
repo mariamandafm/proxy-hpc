@@ -26,10 +26,18 @@ services:
       OIDC_DB_URI: "postgresql://postgres:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@postgresql:5432/satosa_oidc"
       OIDC_TOKEN_ENCRYPTION_PASSWORD: "${OIDC_TOKEN_ENCRYPTION_PASSWORD:?defina OIDC_TOKEN_ENCRYPTION_PASSWORD no .env}"
       CUID_ACCESS_TOKEN: "${CUID_API_KEY:?defina CUID_API_KEY no .env}"
+      # API do Perun (plugins accounts e attribute-store). Pela rede hpc-edge, o nome da API
+      # resolve direto para o perun-apache.
+      PERUN_API_URL: "${PERUN_API_URL:?defina PERUN_API_URL no .env}"
+      PERUN_API_USER: "${PERUN_API_USER:-satosa}"
+      PERUN_API_PASSWORD: "${PERUN_API_PASSWORD:?defina PERUN_API_PASSWORD no .env}"
+      PERUN_VO_ID: "${PERUN_VO_ID:?defina PERUN_VO_ID no .env}"
     volumes:
       - ./SATOSA/configs:/opt/satosa/configs:ro
       - ./deploy/satosa/metadata:/opt/satosa/metadata:ro
       - ./deploy/satosa/keys:/opt/satosa/keys
+    # hpc-edge: rede compartilhada com o perun-hpc (docker network create hpc-edge).
+    networks: [default, hpc-edge]
     depends_on:
       postgresql:
         condition: service_healthy
@@ -58,6 +66,10 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+networks:
+  hpc-edge:
+    external: true
 
 volumes:
   postgresql-data:

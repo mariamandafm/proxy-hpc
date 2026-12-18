@@ -19,11 +19,22 @@ FRONTEND_MODULES:
   - "plugins/frontends/openid_connect_frontend.yaml"
   - "plugins/frontends/saml2_frontend.yaml"
 
+# Fluxo de autorregistro com o Perun (trazido do config-hpc-satosa). A ordem importa:
+# metainfo antes do access-per-vo; cuid antes do accounts e do attribute-store;
+# aarc-group-role-processor antes do access-per-vo.
 MICRO_SERVICES:
-  # static_attributes.yaml não existe em configs/; o micro-serviço CUID (que
-  # consulta o cuidapp) é o único ativo.
+  # Par metainfo: cria internal_data.metadata (nome do SP/IdP), lido pelo
+  # access-per-vo — sem ele: "'InternalData' object has no attribute 'metadata'".
+  - "plugins/microservices/metainfo.yaml"
+  - "plugins/microservices/metainfo-issuer.yaml"
+  - "plugins/microservices/source-idp-entityid.yaml"
   - "plugins/microservices/cuid.yaml"
-  
+  - "plugins/microservices/accounts.yaml"
+  - "plugins/microservices/attribute-store.yaml"
+  - "plugins/microservices/aarc-group-role-processor.yaml"
+  - "plugins/microservices/access-per-vo.yaml"
+  - "plugins/microservices/healthcheck.yaml"
+
 
 LOGGING:
   version: 1
