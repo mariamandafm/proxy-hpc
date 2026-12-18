@@ -8,6 +8,7 @@ services:
       # Caminhos do certificado e da chave TLS no host, definidos no .env.
       - "${SSL_CERT_PATH:?defina SSL_CERT_PATH no .env}:/etc/nginx/ssl/server.crt:ro"
       - "${SSL_KEY_PATH:?defina SSL_KEY_PATH no .env}:/etc/nginx/ssl/server.key:ro"
+    networks: [default, hpc-edge]
     depends_on:
       - satosa
 
